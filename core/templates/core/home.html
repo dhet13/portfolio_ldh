@@ -34,6 +34,13 @@
       <div class="about-content">
           <div class="about-text">
               <div>{{ profile.introduce|convert_markdown }}</div>
+              {% if profile.resume_file %}
+              <div class="about-actions">
+                  <a class="btn btn-primary" href="{{ profile.resume_file.url }}" target="_blank" rel="noopener" download>
+                      <span class="material-symbols-outlined" aria-hidden="true">download</span>이력서 다운로드 (상세 경력·사례)
+                  </a>
+              </div>
+              {% endif %}
           </div>
                                 <div class="profile-box">
                                     <h4 class="info-box-title">프로필 정보</h4>
