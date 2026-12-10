@@ -6,16 +6,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const overlay = document.querySelector('.overlay');
 
     // 플로팅 AI 채팅 열기/닫기 (모든 화면 크기)
-    function setChat(open) {
+    function setChat(open, focus = true) {
         rightSidebar.classList.toggle('active', open);
         chatToggle.classList.toggle('is-open', open);
         chatToggle.setAttribute('aria-expanded', String(open));
         chatToggle.setAttribute('aria-label', open ? 'AI 채팅 닫기' : 'AI 채팅 열기');
         document.body.classList.toggle('chat-open', open);
         overlay.classList.toggle('active', open || leftSidebar.classList.contains('active'));
-        if (open) document.getElementById('chat-input')?.focus();
+        if (open && focus) document.getElementById('chat-input')?.focus({ preventScroll: true });
     }
     window.setChatOpen = setChat;
+    // 넓은 화면(1280px+)은 처음부터 채팅을 열고 본문 오른쪽 자리를 비움. 좁은 화면은 내용을 가리므로 버튼으로 열기
+    if (innerWidth >= 1280) setChat(true, false);
 
     menuToggle.addEventListener('click', () => {
         leftSidebar.classList.toggle('active');

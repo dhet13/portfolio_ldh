@@ -1,12 +1,15 @@
 """
 AI Chat 앱의 비즈니스 로직을 담당하는 서비스 계층
 """
+import logging
 import os
 import re
 import uuid
 
 from django.conf import settings
 import openai
+
+logger = logging.getLogger(__name__)
 
 
 def _period(obj) -> str:
@@ -130,8 +133,9 @@ AI 교육·수상 (최신순):
             if chunk.choices[0].delta.content is not None:
                 yield chunk.choices[0].delta.content
 
-    except Exception as e:
-        yield f"죄송합니다. 현재 응답을 생성할 수 없습니다. ({str(e)})"
+    except Exception:
+        logger.exception("OpenAI 응답 생성 실패")  # 원인은 서버 로그에만, 방문자에게는 안내만
+        yield "죄송합니다. 지금은 답변을 만들 수 없습니다. 잠시 후 다시 시도해 주세요."
 
 
 CARD_MARK = "§"

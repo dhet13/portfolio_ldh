@@ -1288,3 +1288,9 @@ body.chat-open .back-to-top { display: none; }
 .category-group { transition: transform .2s ease, box-shadow .2s ease; }
 .category-group:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15,23,42,.10); }
 .about-actions { margin-top: .5rem; }
+
+/* 채팅: 데스크톱은 처음부터 열림, 열려 있을 때는 화면 높이를 거의 다 쓰고 플로팅 버튼은 숨김 */
+.right-sidebar-wrapper, .right-sidebar-wrapper.active { bottom: 1.5rem; height: calc(100vh - 3rem); }
+@media (max-width: 640px) { .right-sidebar-wrapper, .right-sidebar-wrapper.active { bottom: 0; height: 90vh; } }
+body.chat-open .mobile-chat-toggle { display: none !important; }
+@media (min-width: 1280px) { body.chat-open main.main-content { margin-right: 27rem; } }
