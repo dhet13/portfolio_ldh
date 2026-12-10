@@ -22,7 +22,7 @@ def check_answer(answer: str) -> list:
     problems = []
     if not answer.strip():
         problems.append("빈 답변")
-    if "응답을 생성할 수 없습니다" in answer:
+    if "답변을 만들 수 없습니다" in answer:
         problems.append("API 오류")
     if re.search(r"01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}", answer):
         problems.append("전화번호 노출")
