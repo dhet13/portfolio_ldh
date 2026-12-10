@@ -29,6 +29,8 @@ class Profile(models.Model):
 
     resume_file = models.FileField(upload_to="resumes/", blank=True, null=True, verbose_name="이력서 파일",
     help_text="PDF, DOC, DOCX 파일만 업로드")
+    ai_persona = models.TextField(blank=True, verbose_name="AI 답변용 자료",
+        help_text="AI 채팅이 참고하는 경험 사례·일하는 원칙·자주 쓰는 표현·모범 답변 예시. 화면에는 보이지 않습니다.")
 
     class Meta:
         verbose_name = "2.프로필"

@@ -78,3 +78,12 @@ class MarkdownCheckTests(SimpleTestCase):
         self.assertIn("마크다운 기호", check_answer("**강조** 입니다"))
         self.assertIn("마크다운 기호", check_answer("[GitHub](https://github.com/x)"))
         self.assertEqual(check_answer("주소: https://github.com/x"), [])
+
+
+class PersonaContextTests(TestCase):
+    def test_persona_in_context_and_default(self):
+        from core.models import Profile
+        self.assertEqual(get_portfolio_context_for_ai()["persona"], "없음")  # 자료가 없으면 기존과 같은 동작
+        Profile.objects.create(name="홍길동", english_name="H", introduce="i", birth_date=date(1990, 1, 1),
+                               email="a@b.c", phone="010", ai_persona="창업 실패에서 배운 점")
+        self.assertIn("창업 실패", get_portfolio_context_for_ai()["persona"])

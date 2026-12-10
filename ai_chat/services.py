@@ -31,6 +31,7 @@ def get_portfolio_context_for_ai() -> dict:
     try:
         profile = Profile.objects.first()
         return {
+            'persona': (profile.ai_persona if profile else "") or "없음",
             'profile': (
                 f"이름: {profile.name}, 이메일: {profile.email}, 소개: {profile.introduce}"
                 if profile else "프로필 정보 없음"
@@ -55,7 +56,7 @@ def get_portfolio_context_for_ai() -> dict:
             ),
         }
     except Exception:
-        return {k: '정보 없음' for k in ('profile', 'skills', 'experience', 'education', 'credentials', 'projects')}
+        return {k: '정보 없음' for k in ('persona', 'profile', 'skills', 'experience', 'education', 'credentials', 'projects')}
 
 
 def _model_params(model: str) -> dict:
@@ -96,6 +97,11 @@ def generate_ai_response_stream(user_input: str, context_data: dict):
 {context_data['education']}
 AI 교육·수상 (최신순):
 {context_data.get('credentials', '정보 없음')}
+
+[이동혁의 경험 사례·일하는 방식·답변 예시]
+{context_data.get('persona', '없음')}
+- 위 사례는 사실로 쓰고, '왜 그렇게 판단했는지'를 함께 말해 이동혁의 관점이 드러나게 합니다.
+- 답변 예시는 말투·길이·구성만 참고하고 문장을 그대로 복사하지 않습니다.
 
 [답변 구성]
 1. 첫 문장에 질문에 대한 결론을 말합니다.
