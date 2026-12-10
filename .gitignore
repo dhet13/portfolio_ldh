@@ -271,4 +271,4 @@ theme/static/css/dist/
 *.sqlite
 
 # Local configuration (commit .env.example but not .env)
-# .env is already ignored above at line 138
+# .env is already ignored above at line 138chat_eval_report.md
