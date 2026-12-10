@@ -16,8 +16,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (open && focus) document.getElementById('chat-input')?.focus({ preventScroll: true });
     }
     window.setChatOpen = setChat;
-    // 넓은 화면(1280px+)은 처음부터 채팅을 열고 본문 오른쪽 자리를 비움. 좁은 화면은 내용을 가리므로 버튼으로 열기
-    if (innerWidth >= 1280) setChat(true, false);
+    // 데스크톱(1024px+)은 오른쪽 사이드 패널로 처음부터 펼침. 휴대폰은 화면을 가리므로 버튼으로 열기
+    if (innerWidth >= 1024) setChat(true, false);
+    document.querySelector('.chat-rail')?.addEventListener('click', () => setChat(true));
 
     menuToggle.addEventListener('click', () => {
         leftSidebar.classList.toggle('active');
