@@ -1,6 +1,9 @@
 """
 AI Chat 앱의 비즈니스 로직을 담당하는 서비스 계층
 """
+import re
+import uuid
+
 from django.conf import settings
 import openai
 
@@ -18,7 +21,7 @@ def get_portfolio_context_for_ai() -> dict:
     Returns:
         dict: profile, skills, experience, education, projects 문자열
     """
-    from core.models import Profile, Skill, Experience, Education
+    from core.models import Profile, Skill, Experience, Education, Credential
     from projects.models import Project
 
     try:
@@ -30,20 +33,25 @@ def get_portfolio_context_for_ai() -> dict:
             ),
             'skills': ", ".join(f"[{s.category}] {s.name}({s.level}/5)" for s in Skill.objects.all()),
             'experience': "\n".join(
-                f"- {e.company} / {e.position} ({_period(e)})\n  회사 소개: {e.company_intro}\n  주요 업무: {e.description}"
+                f"- [exp-{e.pk}] {e.company} / {e.position} ({_period(e)})\n  회사 소개: {e.company_intro}\n  주요 업무: {e.description}"
                 for e in Experience.objects.all()
             ),
             'education': "\n".join(
                 f"- {e.school} {e.major} {e.degree_type} ({_period(e)})" for e in Education.objects.all()
             ),
+            'credentials': "\n".join(
+                f"- [cred-{c.pk}] ({c.kind}) {c.name} / {c.organization} ({c.end_date.strftime('%Y.%m')}"
+                + (f", {c.hours}시간" if c.hours else "") + ")" + (f" {c.description}" if c.description else "")
+                for c in Credential.objects.all()
+            ),
             'projects': "\n".join(
-                f"- {p.title} ({_period(p)}, {p.company.company if p.company else '개인/기타'})\n  설명: {p.description}"
+                f"- [proj-{p.pk}] {p.title} ({_period(p)}, {p.company.company if p.company else '개인/기타'})\n  설명: {p.description}"
                 + (f"\n  GitHub: {p.github_url}" if p.github_url else "")
                 for p in Project.objects.select_related('company').all()
             ),
         }
     except Exception:
-        return {k: '정보 없음' for k in ('profile', 'skills', 'experience', 'education', 'projects')}
+        return {k: '정보 없음' for k in ('profile', 'skills', 'experience', 'education', 'credentials', 'projects')}
 
 
 def generate_ai_response_stream(user_input: str, context_data: dict):
@@ -72,6 +80,8 @@ def generate_ai_response_stream(user_input: str, context_data: dict):
 {context_data.get('projects', '정보 없음')}
 학력:
 {context_data['education']}
+AI 교육·수상 (최신순):
+{context_data.get('credentials', '정보 없음')}
 
 [답변 구성]
 1. 첫 문장에 질문에 대한 결론을 말합니다.
@@ -87,6 +97,11 @@ def generate_ai_response_stream(user_input: str, context_data: dict):
 [형식]
 - 친근하고 전문적인 존댓말, 600자 이내. 목록이 필요하면 짧게 씁니다.
 - 질문과 같은 언어로 답합니다.
+- 항목 앞의 [exp-1] 같은 ID는 답변 본문에 쓰지 않습니다.
+
+[관련 항목 표시]
+답변을 다 쓴 뒤 마지막 줄에 '§' 기호와 함께, 답변 근거로 쓴 항목 ID를 관련 높은 순으로 최대 3개 씁니다. 예: §exp-3,cred-1
+관련 항목이 없으면 '§'만 씁니다.
 """
 
     try:
@@ -107,3 +122,79 @@ def generate_ai_response_stream(user_input: str, context_data: dict):
 
     except Exception as e:
         yield f"죄송합니다. 현재 응답을 생성할 수 없습니다. ({str(e)})"
+
+
+CARD_MARK = "§"
+_CARD_ID = re.compile(r"(exp|proj|cred)-(\d+)")
+
+
+def answer_events(user_input: str, context_data: dict):
+    """
+    답변 텍스트를 흘려보내고, 끝에 모델이 고른 항목을 A2UI 카드 메시지로 붙입니다.
+
+    Yields:
+        dict: {'chunk': str} 여러 번, 마지막에 카드가 있으면 {'a2ui': list}
+    """
+    tail = None  # '§' 뒤에 오는 카드 ID 부분
+    for chunk in generate_ai_response_stream(user_input, context_data):
+        if tail is not None:
+            tail += chunk
+            continue
+        before, mark, after = chunk.partition(CARD_MARK)
+        if before:
+            yield {'chunk': before}
+        if mark:
+            tail = after
+    ids = [(kind, int(pk)) for kind, pk in _CARD_ID.findall(tail or "")][:3]
+    messages = build_a2ui_cards(ids)
+    if messages:
+        yield {'a2ui': messages}
+
+
+def _card_items(ids):
+    """(kind, pk) 목록을 DB에서 찾아 카드 내용으로 바꿉니다. 없는 ID는 건너뜁니다."""
+    from core.models import Experience, Credential
+    from projects.models import Project
+
+    items = []
+    for kind, pk in ids:
+        if kind == "exp":
+            e = Experience.objects.filter(pk=pk).first()
+            if e:
+                items.append(("경력", f"{e.company} · {e.position}", _period(e), "경력에서 보기", "#experience"))
+        elif kind == "proj":
+            p = Project.objects.select_related("company").filter(pk=pk).first()
+            if p:
+                where = p.company.company if p.company else "개인/기타"
+                items.append(("프로젝트", p.title, f"{where} · {_period(p)}", "프로젝트 보기", "#projects"))
+        elif kind == "cred":
+            c = Credential.objects.filter(pk=pk).first()
+            if c:
+                meta = f"{c.organization} · {c.end_date.strftime('%Y.%m')}" + (f" · {c.hours}시간" if c.hours else "")
+                items.append((c.kind, c.name, meta, "AI 교육·수상 보기", "#ai"))
+    return items
+
+
+def build_a2ui_cards(ids) -> list:
+    """A2UI v0.9 메시지: 카드 내용은 모델이 아니라 DB에서 만들어 틀린 정보가 들어가지 않게 합니다."""
+    items = _card_items(ids)
+    if not items:
+        return []
+    surface_id = f"cards-{uuid.uuid4().hex[:8]}"
+    components = [{"id": "root", "component": "Column", "children": [f"card{i}" for i in range(len(items))]}]
+    for i, (label, title, meta, button, href) in enumerate(items):
+        components += [
+            {"id": f"card{i}", "component": "Card", "child": f"col{i}"},
+            {"id": f"col{i}", "component": "Column", "children": [f"label{i}", f"title{i}", f"meta{i}", f"btn{i}"]},
+            {"id": f"label{i}", "component": "Text", "text": label, "variant": "caption"},
+            {"id": f"title{i}", "component": "Text", "text": title, "variant": "h5"},
+            {"id": f"meta{i}", "component": "Text", "text": meta, "variant": "caption"},
+            {"id": f"btn{i}", "component": "Button", "child": f"btnl{i}",
+             "action": {"event": {"name": "navigate", "context": {"href": href}}}},
+            {"id": f"btnl{i}", "component": "Text", "text": button},
+        ]
+    return [
+        {"version": "v0.9", "createSurface": {"surfaceId": surface_id,
+                                              "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"}},
+        {"version": "v0.9", "updateComponents": {"surfaceId": surface_id, "components": components}},
+    ]

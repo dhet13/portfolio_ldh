@@ -120,3 +120,23 @@ class Experience(models.Model):
 
     def __str__(self):
         return f"{self.company} - {self.position}"
+
+class Credential(models.Model):
+    """AI 교육·수상·자격. 화면과 챗봇 모두 완료(발급)일 최신순으로 보여 줍니다."""
+    KIND_CHOICES = [("교육", "교육"), ("수상", "수상"), ("자격증", "자격증")]
+
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default="교육", verbose_name="구분")
+    name = models.CharField(max_length=200, verbose_name="이름")
+    organization = models.CharField(max_length=200, verbose_name="기관")
+    start_date = models.DateField(blank=True, null=True, verbose_name="시작일")
+    end_date = models.DateField(verbose_name="완료일/발급일")
+    hours = models.PositiveIntegerField(blank=True, null=True, verbose_name="교육 시간")
+    description = models.CharField(max_length=300, blank=True, verbose_name="한 줄 설명")
+
+    class Meta:
+        verbose_name = "6.AI 교육·수상"
+        verbose_name_plural = "6.AI 교육·수상"
+        ordering = ["-end_date"]
+
+    def __str__(self):
+        return f"[{self.kind}] {self.name}"

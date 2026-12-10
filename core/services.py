@@ -84,7 +84,7 @@ def get_portfolio_context() -> dict:
     Returns:
         dict: 템플릿 렌더링에 필요한 컨텍스트 딕셔너리
     """
-    from .models import MainPageContent, Profile, Skill, Education
+    from .models import MainPageContent, Profile, Skill, Education, Credential
     from projects.models import Project
 
     # 메인 컨텐츠 및 프로필 조회
@@ -131,5 +131,7 @@ def get_portfolio_context() -> dict:
         'experiences': experiences,
         'educations': educations,
         'projects': projects,
+        'credentials': Credential.objects.all(),
+        'credential_hours': sum(c.hours or 0 for c in Credential.objects.all()),
         'total_experience_duration': total_experience_duration,
     }

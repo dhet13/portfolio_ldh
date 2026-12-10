@@ -30,3 +30,35 @@ class ContextTests(TestCase):
         self.assertIn("LLM 챗봇 구축", ctx["projects"])
         self.assertNotIn("010-1111-2222", str(ctx))
         self.assertNotIn("1990", str(ctx))
+
+
+class CredentialContextTests(TestCase):
+    def test_seeded_credentials_newest_first_in_context(self):
+        from core.models import Credential
+        names = list(Credential.objects.values_list("name", flat=True))
+        self.assertEqual(names[0], "AI_TOP_100 2026 Finalist")  # 시드 데이터, 최신순
+        self.assertEqual(sum(c.hours or 0 for c in Credential.objects.all()), 1068)
+        self.assertIn("920시간", get_portfolio_context_for_ai()["credentials"])
+
+
+class AnswerEventsTests(TestCase):
+    def _events(self, chunks):
+        from unittest import mock
+        from ai_chat import services
+        with mock.patch.object(services, "generate_ai_response_stream", return_value=iter(chunks)):
+            return list(services.answer_events("q", {}))
+
+    def test_marker_split_across_chunks_and_cards_from_db(self):
+        from core.models import Credential
+        cred = Credential.objects.get(name="AI_TOP_100 2026 Finalist")
+        events = self._events(["AI 경험이 있습니다.", "\n§cr", f"ed-{cred.pk},exp-99999"])
+        text = "".join(e.get("chunk", "") for e in events)
+        self.assertEqual(text.strip(), "AI 경험이 있습니다.")
+        a2ui = events[-1]["a2ui"]
+        comps = a2ui[1]["updateComponents"]["components"]
+        titles = [c["text"] for c in comps if c["id"].startswith("title")]
+        self.assertEqual(titles, ["AI_TOP_100 2026 Finalist"])  # 없는 exp-99999는 건너뜀
+
+    def test_no_marker_no_cards(self):
+        events = self._events(["답변만 ", "있음"])
+        self.assertEqual(events, [{"chunk": "답변만 "}, {"chunk": "있음"}])

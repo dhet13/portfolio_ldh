@@ -15,8 +15,13 @@
     <button class="mobile-menu-toggle" aria-label="메뉴 열기">
         <span class="material-symbols-outlined">menu</span>
     </button>
-    <button class="mobile-chat-toggle" aria-label="채팅 열기">
-        <span class="material-symbols-outlined">support_agent</span>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <button class="mobile-chat-toggle" type="button" aria-label="AI 채팅 열기" aria-expanded="false">
+        <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+        <span class="chat-toggle-label">AI에게 묻기</span>
+    </button>
+    <button class="back-to-top" type="button" aria-label="맨 위로">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
     </button>
     <div class="overlay"></div>
     <div class="layout">

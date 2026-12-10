@@ -26,6 +26,8 @@ def check_answer(answer: str) -> list:
         problems.append("API 오류")
     if re.search(r"01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}", answer):
         problems.append("전화번호 노출")
+    if "§" in answer or re.search(r"\b(exp|proj|cred)-\d+", answer):
+        problems.append("내부 ID 노출")
     if len(answer) > MAX_CHARS:
         problems.append(f"너무 김({len(answer)}자)")
     return problems
@@ -48,10 +50,15 @@ class Command(BaseCommand):
         lines = ["# 챗봇 답변 점검 보고서", ""]
         flagged = 0
         for i, q in enumerate(questions, 1):
-            answer = "".join(services.generate_ai_response_stream(q, context))
+            events = list(services.answer_events(q, context))
+            answer = "".join(e.get("chunk", "") for e in events)
+            cards = next((e["a2ui"] for e in events if "a2ui" in e), [])
+            card_titles = [c["text"] for m in cards for c in m.get("updateComponents", {}).get("components", [])
+                           if c["id"].startswith("title")]
             problems = check_answer(answer)
             flagged += bool(problems)
-            lines += [f"## {i}. {q}", f"자동 점검: {', '.join(problems) or '통과'} · {len(answer)}자", "", answer, ""]
+            lines += [f"## {i}. {q}", f"자동 점검: {', '.join(problems) or '통과'} · {len(answer)}자",
+                      f"카드: {', '.join(card_titles) or '없음'}", "", answer, ""]
             self.stdout.write(f"{i}/{len(questions)} {'⚠ ' + ', '.join(problems) if problems else 'OK'}")
 
         Path(opts["out"]).write_text("\n".join(lines), encoding="utf-8")

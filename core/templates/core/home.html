@@ -8,6 +8,21 @@
           <div class="main-content">
               <h1>{{ main_content.title }}</h1>
               <p class="main-subtitle">{{ main_content.subtitle }}</p>
+              <div class="hero-stats">
+                  {% if total_experience_duration %}<span class="hero-chip"><span class="material-symbols-outlined" aria-hidden="true">work_history</span>경력 {{ total_experience_duration }}</span>{% endif %}
+                  {% if credential_hours %}<span class="hero-chip"><span class="material-symbols-outlined" aria-hidden="true">school</span>AI 교육 {{ credential_hours }}시간</span>{% endif %}
+                  {% for c in credentials %}{% if c.kind == "수상" %}<span class="hero-chip hero-chip--accent"><span class="material-symbols-outlined" aria-hidden="true">trophy</span>{{ c.name }}</span>{% endif %}{% endfor %}
+              </div>
+              <div class="hero-actions">
+                  <button type="button" class="btn btn-primary" data-open-chat>
+                      <span class="material-symbols-outlined" aria-hidden="true">forum</span>AI에게 저에 대해 물어보기
+                  </button>
+                  {% if profile.resume_file %}
+                  <a class="btn btn-outline" href="{{ profile.resume_file.url }}" target="_blank" rel="noopener">
+                      <span class="material-symbols-outlined" aria-hidden="true">description</span>이력서 PDF
+                  </a>
+                  {% endif %}
+              </div>
           </div>
       </div>
       {% endif %}
@@ -25,7 +40,8 @@
                                     <p><strong class="font-bold">이름:</strong> {{ profile.name }}</p>
                                     <p><strong class="font-bold">영문명:</strong> {{ profile.english_name }}</p>
                                     <p><strong class="font-bold">생년월일:</strong> {{ profile.birth_date }}</p>
-                                    <p><strong class="font-bold">이메일:</strong> {{ profile.email }}</p>
+                                    <p><strong class="font-bold">이메일:</strong> {{ profile.email }}
+                                        <button type="button" class="copy-btn" data-copy="{{ profile.email }}" aria-label="이메일 복사"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button></p>
                                     <p><strong class="font-bold">연락처:</strong> {{ profile.phone }}</p>
                                 </div>              <div class="edu-box">
                   <h4 class="info-box-title">학력</h4>
@@ -104,6 +120,32 @@
         {% endfor %}
     </div>
 </section>
+
+<!-- AI 교육·수상 섹션 (완료일 최신순) -->
+{% if credentials %}
+<section id="ai" class="content-section">
+    <h2 class="section-title">
+        AI 교육·수상
+        {% if credential_hours %}<span class="text-lg font-normal text-gray-500">(교육 {{ credential_hours }}시간)</span>{% endif %}
+    </h2>
+    <div class="experience-card credential-list">
+        {% for c in credentials %}
+        <div class="credential-item">
+            <span class="credential-kind{% if c.kind == '수상' %} credential-kind--award{% endif %}">{{ c.kind }}</span>
+            <div class="credential-main">
+                <h4 class="company-name">{{ c.name }}</h4>
+                <p class="period">{{ c.organization }}</p>
+                {% if c.description %}<p class="credential-desc">{{ c.description }}</p>{% endif %}
+            </div>
+            <div class="credential-meta">
+                <span class="credential-date">{% if c.start_date %}{{ c.start_date|date:"Y.m.d" }} ~ {% endif %}{{ c.end_date|date:"Y.m.d" }}</span>
+                {% if c.hours %}<span class="period">{{ c.hours }}시간</span>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
 <!-- 프로젝트 섹션 -->
  {% include 'projects/project_list.html' %}

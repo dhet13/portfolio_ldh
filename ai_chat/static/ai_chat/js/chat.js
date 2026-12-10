@@ -1,3 +1,24 @@
+// A2UI 카드 렌더러: 처음 카드가 올 때 한 번만 불러옴
+const A2UI_SRC = document.currentScript?.dataset.a2uiSrc;
+let a2uiProcessor = null;
+async function getA2ui(onSurface) {
+    if (!a2uiProcessor && A2UI_SRC) {
+        const { basicCatalog, MessageProcessor } = await import(A2UI_SRC);
+        a2uiProcessor = new MessageProcessor([basicCatalog], (action) => {
+            // 카드 버튼: 해당 섹션으로 이동 (모바일에서는 채팅을 닫음)
+            const ev = action?.event || action;
+            const href = ev?.context?.href;
+            if (href && href.startsWith('#')) {
+                if (innerWidth < 1024 && window.setChatOpen) window.setChatOpen(false);
+                document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+        a2uiProcessor.onSurfaceCreated((surface) => a2uiProcessor._onSurface?.(surface));
+    }
+    if (a2uiProcessor) a2uiProcessor._onSurface = onSurface;
+    return a2uiProcessor;
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     const chatInput = document.getElementById('chat-input');
     const sendButton = document.getElementById('send-button');
@@ -39,9 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const char = textBuffer.charAt(0);
                     textBuffer = textBuffer.substring(1);
 
-                    // 줄바꿈 처리
-                    const displayChar = char === '\n' ? '<br>' : char;
-                    aiMessageDiv.innerHTML += displayChar;
+                    aiMessageDiv.textContent += char;
                     chatMessages.scrollTop = chatMessages.scrollHeight;
                 }
                 // 버퍼가 비어도 interval은 계속 실행 (새 청크 대기)
@@ -101,6 +120,9 @@ document.addEventListener('DOMContentLoaded', function() {
                                         isFirstChunk = false;
                                     }
                                     textBuffer += data.chunk;
+
+                                } else if (data.a2ui) {
+                                    renderCards(data.a2ui);
 
                                 } else if (data.done) {
                                     if (typingInterval !== null) {
@@ -172,12 +194,29 @@ document.addEventListener('DOMContentLoaded', function() {
         const messageDiv = document.createElement('div');
         messageDiv.classList.add('message', ...classNames);
 
-        // 줄바꿈 처리: \n을 <br> 태그로 변환
-        const formattedText = text.replace(/\n/g, '<br>');
-        messageDiv.innerHTML = formattedText;
+        messageDiv.textContent = text;  // HTML로 해석하지 않음, 줄바꿈은 pre-wrap
 
         chatMessages.appendChild(messageDiv);
         chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // 글 답변 아래에 A2UI 카드 표시 (실패해도 글 답변은 그대로)
+    async function renderCards(messages) {
+        const box = document.createElement('div');
+        box.className = 'a2ui-cards';
+        chatMessages.appendChild(box);
+        try {
+            const processor = await getA2ui((surface) => {
+                const el = document.createElement('a2ui-surface');
+                el.surface = surface;
+                box.appendChild(el);
+            });
+            processor?.processMessages(messages);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        } catch (e) {
+            console.error('A2UI render error:', e);
+            box.remove();
+        }
     }
 
     function getCookie(name) {

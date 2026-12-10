@@ -47,11 +47,11 @@ def send_message(request):
             try:
                 context_data = services.get_portfolio_context_for_ai()
 
-                # 스트리밍 API 호출
-                for chunk_text in services.generate_ai_response_stream(user_input, context_data):
-                    full_response += chunk_text
+                # 스트리밍 API 호출: 글 답변 조각, 마지막에 A2UI 카드
+                for event in services.answer_events(user_input, context_data):
+                    full_response += event.get('chunk', '')
                     # SSE 형식으로 전송
-                    yield f"data: {json.dumps({'chunk': chunk_text})}\n\n"
+                    yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
                 response_time = time.time() - start_time
 

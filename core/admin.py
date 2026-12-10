@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import MainPageContent, Profile, Skill, Experience, Education
+from .models import MainPageContent, Profile, Skill, Experience, Education, Credential
 from django.utils.html import format_html
 
 class EducationInline(admin.TabularInline):
@@ -59,3 +59,9 @@ class ExperienceAdmin(admin.ModelAdmin):
         return obj.get_duration()
     get_duration.short_description = "재직기간"
 
+
+
+@admin.register(Credential)
+class CredentialAdmin(admin.ModelAdmin):
+    list_display = ['kind', 'name', 'organization', 'end_date', 'hours']
+    list_filter = ['kind']

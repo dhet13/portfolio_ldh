@@ -1200,3 +1200,90 @@
     margin-top: 0.25rem;
   }
 }
+/* ===== 2026-12 정렬 통일 · 플로팅 AI 채팅 · 꾸미기 (레이어 밖: 위 규칙을 덮어씀) ===== */
+
+/* 정렬: 모든 섹션의 왼쪽 선을 하나로(섹션 패딩 1.5rem만, 제목·카드 추가 여백 제거) */
+main.main-content { padding: 5rem 0 4rem; gap: 6rem; }
+@media (min-width: 1024px) { main.main-content { padding: 4rem 2rem 4rem; max-width: 72rem; } }
+.main-section, .content-section { padding: 0 1.5rem; }
+.content-section { gap: 1.5rem; scroll-margin-top: 2rem; }
+.section-title { padding: 0; display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; position: relative; padding-bottom: .75rem; }
+.section-title::after { content: ""; position: absolute; left: 0; bottom: 0; width: 3rem; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #3b82f6, #10b981); }
+.about-content { padding: 0 !important; }
+.experience-card { margin: 0; }
+.main-content h1 { line-height: 1.25; }
+
+/* 히어로: 경력·교육 지표 칩, 행동 버튼 */
+.main-section { gap: 1rem; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.hero-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .8rem; border: 1px solid hsl(var(--border)); border-radius: 999px; font-size: .9rem; background: hsl(var(--card)); }
+.hero-chip .material-symbols-outlined { font-size: 1.1rem; }
+.hero-chip--accent { background: #000; color: #fff; border-color: #000; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 1.25rem; border-radius: .75rem; font-weight: 600; font-size: 1rem; cursor: pointer; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,.15); }
+.btn-primary { background: #000; color: #fff; border: 1px solid #000; }
+.btn-outline { background: transparent; color: hsl(var(--foreground)); border: 1px solid hsl(var(--foreground)); }
+
+/* 카드 hover, 이메일 복사 버튼 */
+.experience-item { transition: background-color .2s ease; border-radius: .75rem; }
+.experience-item:hover { background-color: hsl(var(--muted) / .5); }
+.copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: .25rem; border: 0; border-radius: .5rem; background: transparent; cursor: pointer; vertical-align: middle; color: hsl(var(--muted-foreground)); }
+.copy-btn:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+.copy-btn .material-symbols-outlined { font-size: 1.1rem; }
+.copy-btn.copied { color: #10b981; }
+
+/* AI 교육·수상 */
+.credential-list { display: flex; flex-direction: column; }
+.credential-item { display: grid; grid-template-columns: 4.5rem minmax(0,1fr) auto; gap: 1.25rem; align-items: start; padding: 1.25rem .75rem; border-bottom: 1px solid hsl(var(--border)); border-radius: .75rem; transition: background-color .2s ease; }
+.credential-item:last-child { border-bottom: none; }
+.credential-item:hover { background-color: hsl(var(--muted) / .5); }
+.credential-kind { text-align: center; padding: .25rem 0; border-radius: .5rem; font-weight: 600; font-size: .85rem; border: 1px solid hsl(var(--foreground)); }
+.credential-kind--award { background: #000; color: #fff; }
+.credential-main { display: flex; flex-direction: column; gap: .35rem; }
+.credential-main .company-name { font-size: 1.1rem; }
+.credential-desc { margin: 0; font-size: .95rem; color: hsl(var(--foreground) / .8); }
+.credential-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; white-space: nowrap; }
+.credential-date { font-weight: 600; }
+@media (max-width: 640px) {
+  .credential-item { grid-template-columns: 4rem minmax(0,1fr); }
+  .credential-meta { grid-column: 2; align-items: flex-start; }
+}
+
+/* 플로팅 AI 채팅: 모든 화면에서 버튼으로 열고 닫음 */
+@media (min-width: 1024px) { .layout { grid-template-columns: 15rem minmax(0, 1fr); } }
+.right-sidebar-wrapper, .right-sidebar-wrapper.active { position: fixed; top: auto; left: auto; right: 1.5rem; bottom: 6rem; width: min(25rem, calc(100vw - 2rem)); height: min(40rem, calc(100vh - 8rem)); border: 1px solid hsl(var(--foreground)); border-radius: 1.25rem; box-shadow: 0 24px 60px rgba(15,23,42,.25); background-color: hsl(var(--card)); overflow: hidden; transform: none; z-index: 1050; }
+.right-sidebar-wrapper { display: none; }
+.right-sidebar-wrapper.active { display: flex; animation: chat-pop .2s ease-out; }
+@media (max-width: 640px) {
+  .right-sidebar-wrapper, .right-sidebar-wrapper.active { right: 0; left: 0; bottom: 0; width: 100%; height: 85vh; border-radius: 1.25rem 1.25rem 0 0; }
+}
+@keyframes chat-pop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.mobile-chat-toggle { display: flex !important; gap: .5rem; padding: 0 1.25rem; height: 56px; right: 1.5rem; bottom: 1.5rem; font-weight: 600; }
+.mobile-chat-toggle.is-open .chat-toggle-label { display: none; }
+@media (max-width: 640px) { .chat-toggle-label { display: none; } .mobile-chat-toggle { padding: 0 1rem; } }
+.chat-header { display: flex; align-items: center; justify-content: space-between; }
+.chat-close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: .5rem; background: transparent; cursor: pointer; color: inherit; }
+.chat-close:hover { background: hsl(var(--muted)); }
+
+/* A2UI 카드 답변 */
+.a2ui-cards { display: flex; flex-direction: column; gap: .5rem; margin: .25rem 0 .75rem; }
+.a2ui-cards a2ui-surface { display: block; }
+
+/* 스크롤 진행 막대, 맨 위로 버튼 */
+.scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, #3b82f6, #10b981); z-index: 1200; }
+.back-to-top { position: fixed; right: 1.5rem; bottom: 6.25rem; width: 44px; height: 44px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); box-shadow: 0 8px 20px rgba(15,23,42,.15); display: none; align-items: center; justify-content: center; cursor: pointer; z-index: 1040; }
+.back-to-top.visible { display: flex; }
+body.chat-open .back-to-top { display: none; }
+
+/* 섹션 등장 효과 (움직임 줄이기 설정 존중) */
+@media (prefers-reduced-motion: no-preference) {
+  .content-section.reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+  .content-section.reveal.in-view { opacity: 1; transform: none; }
+}
+.skills-content { padding: 0; }
+.category-header { justify-content: space-between; gap: 1rem; }
+.category-title { white-space: nowrap; flex-shrink: 0; }
+.category-progress { margin-left: 0; width: auto; flex: 1 1 auto; max-width: 12rem; }
+.category-group { transition: transform .2s ease, box-shadow .2s ease; }
+.category-group:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15,23,42,.10); }
