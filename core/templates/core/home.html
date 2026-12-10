@@ -13,16 +13,6 @@
                   {% if credential_hours %}<span class="hero-chip"><span class="material-symbols-outlined" aria-hidden="true">school</span>AI 교육 {{ credential_hours }}시간</span>{% endif %}
                   {% for c in credentials %}{% if c.kind == "수상" %}<span class="hero-chip hero-chip--accent"><span class="material-symbols-outlined" aria-hidden="true">trophy</span>{{ c.name }}</span>{% endif %}{% endfor %}
               </div>
-              <div class="hero-actions">
-                  <button type="button" class="btn btn-primary" data-open-chat>
-                      <span class="material-symbols-outlined" aria-hidden="true">forum</span>AI에게 저에 대해 물어보기
-                  </button>
-                  {% if profile.resume_file %}
-                  <a class="btn btn-outline" href="{{ profile.resume_file.url }}" target="_blank" rel="noopener">
-                      <span class="material-symbols-outlined" aria-hidden="true">description</span>이력서 PDF
-                  </a>
-                  {% endif %}
-              </div>
           </div>
       </div>
       {% endif %}
