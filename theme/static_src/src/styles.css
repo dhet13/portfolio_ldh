@@ -1296,3 +1296,8 @@ body.chat-open .mobile-chat-toggle { display: none !important; }
 @media (min-width: 1280px) { body.chat-open main.main-content { margin-right: 27rem; } }
 .chat-title-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
 .chat-subtitle { margin: 0; font-size: .75rem; line-height: 1.4; color: hsl(var(--muted-foreground)); }
+
+/* 플로팅 채팅: 위아래 여백 없이 화면 높이 전체 사용 (휴대폰 바텀시트는 그대로) */
+@media (min-width: 641px) {
+  .right-sidebar-wrapper, .right-sidebar-wrapper.active { bottom: 0; height: 100vh; border-radius: 1.25rem 1.25rem 0 0; }
+}
