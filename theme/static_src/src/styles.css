@@ -1301,3 +1301,11 @@ body.chat-open .mobile-chat-toggle { display: none !important; }
 @media (min-width: 641px) {
   .right-sidebar-wrapper, .right-sidebar-wrapper.active { bottom: 0; height: 100vh; border-radius: 1.25rem 1.25rem 0 0; }
 }
+
+/* 플로팅 채팅 위·아래 여백 축소 */
+.chat-header { padding: .55rem .5rem .55rem .9rem; }
+.chat-messages { padding: .75rem; gap: .6rem; }
+.welcome-message { padding: .75rem; }
+.question-counter { margin-top: .4rem; }
+.chat-input-area { padding: .55rem .75rem .6rem; gap: .3rem; }
+.question-limit-info { margin-top: 0; }
