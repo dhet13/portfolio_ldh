@@ -133,7 +133,8 @@ python manage.py collectstatic --no-input
 - 로그 정기적으로 확인
 
 ### 백업
-- Supabase에서 자동 백업 활성화
+- Supabase 무료 요금제는 자동 백업이 없음: `scripts/backup_db.sh` 실행(접속 주소는 `~/.portfolio_db_url`에 한 줄로 저장, 결과는 `~/portfolio-backups/`)
+- 일시정지 방지: `.github/workflows/keepalive.yml`이 사흘마다 사이트 접속
 - 중요한 데이터는 정기적으로 Export
 
 ## 📚 참고 자료

@@ -1,0 +1,11 @@
+# Supabase 무료 프로젝트는 오래 접속이 없으면 일시정지되므로 사흘마다 사이트를 한 번 연다
+name: keepalive
+on:
+  schedule:
+    - cron: '0 0 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -o /dev/null https://portfolio-ldh.up.railway.app/
