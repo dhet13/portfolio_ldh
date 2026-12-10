@@ -30,8 +30,9 @@ document.addEventListener('DOMContentLoaded', function(){
     function openModal(projectId) {
         console.log(`프로젝트 ${projectId} 모달 열기`);
 
-        // 모달 표시
+        // 모달 표시 (이전에 연 프로젝트의 스크롤 위치가 남지 않게 맨 위로)
         modal.style.display = 'flex';
+        modal.querySelector('.modal-container').scrollTop = 0;
 
         // AJAX로 데이터 가져오기
         fetch(`/projects/${projectId}/json/`)

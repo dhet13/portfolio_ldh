@@ -1,6 +1,7 @@
 """
 AI Chat 앱의 비즈니스 로직을 담당하는 서비스 계층
 """
+import os
 import re
 import uuid
 
@@ -54,6 +55,14 @@ def get_portfolio_context_for_ai() -> dict:
         return {k: '정보 없음' for k in ('profile', 'skills', 'experience', 'education', 'credentials', 'projects')}
 
 
+def _model_params(model: str) -> dict:
+    """GPT-4 계열은 기존 값, GPT-6 등 추론 모델은 temperature 없이 추론 토큰 포함 한도를 씁니다."""
+    if model.startswith("gpt-4"):
+        return {"max_tokens": 800, "temperature": 0.7}
+    # openai 1.35.7에는 아래 인자가 없어 extra_body로 전달
+    return {"extra_body": {"max_completion_tokens": 2000, "reasoning_effort": "low"}}
+
+
 def generate_ai_response_stream(user_input: str, context_data: dict):
     """
     OpenAI API를 사용하여 스트리밍 AI 응답을 생성합니다.
@@ -66,6 +75,8 @@ def generate_ai_response_stream(user_input: str, context_data: dict):
         str: AI 응답 텍스트 청크
     """
     openai.api_key = settings.OPENAI_API_KEY
+    # 모델은 Railway 변수 OPENAI_MODEL로 바꿈 (코드 배포 없이 되돌리기 가능)
+    model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 
     # DB 기반 컨텍스트 생성
     system_prompt = f"""
@@ -106,14 +117,13 @@ AI 교육·수상 (최신순):
 
     try:
         stream = openai.chat.completions.create(
-            model="gpt-4o-mini",
+            model=model,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_input}
             ],
-            max_tokens=800,
-            temperature=0.7,
-            stream=True
+            stream=True,
+            **_model_params(model),
         )
 
         for chunk in stream:

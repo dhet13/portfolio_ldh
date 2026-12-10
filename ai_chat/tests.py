@@ -62,3 +62,12 @@ class AnswerEventsTests(TestCase):
     def test_no_marker_no_cards(self):
         events = self._events(["답변만 ", "있음"])
         self.assertEqual(events, [{"chunk": "답변만 "}, {"chunk": "있음"}])
+
+
+class ModelParamsTests(SimpleTestCase):
+    def test_params_by_model_family(self):
+        from ai_chat.services import _model_params
+        self.assertEqual(_model_params("gpt-4o-mini")["max_tokens"], 800)
+        p = _model_params("gpt-6.1-terra")
+        self.assertNotIn("temperature", p)
+        self.assertEqual(p["extra_body"]["reasoning_effort"], "low")
