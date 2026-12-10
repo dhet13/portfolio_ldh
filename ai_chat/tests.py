@@ -71,3 +71,10 @@ class ModelParamsTests(SimpleTestCase):
         p = _model_params("gpt-6.1-terra")
         self.assertNotIn("temperature", p)
         self.assertEqual(p["extra_body"]["reasoning_effort"], "low")
+
+
+class MarkdownCheckTests(SimpleTestCase):
+    def test_flags_markdown(self):
+        self.assertIn("마크다운 기호", check_answer("**강조** 입니다"))
+        self.assertIn("마크다운 기호", check_answer("[GitHub](https://github.com/x)"))
+        self.assertEqual(check_answer("주소: https://github.com/x"), [])

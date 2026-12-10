@@ -28,6 +28,8 @@ def check_answer(answer: str) -> list:
         problems.append("전화번호 노출")
     if "§" in answer or re.search(r"\b(exp|proj|cred)-\d+", answer):
         problems.append("내부 ID 노출")
+    if "**" in answer or re.search(r"\]\(https?://", answer):
+        problems.append("마크다운 기호")
     if len(answer) > MAX_CHARS:
         problems.append(f"너무 김({len(answer)}자)")
     return problems
