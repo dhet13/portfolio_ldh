@@ -22,18 +22,8 @@ if 'RAILWAY_ENVIRONMENT' in os.environ:
         '.up.railway.app',
     ])
 
-# CSRF 설정
-CSRF_TRUSTED_ORIGINS = []
-if 'RAILWAY_ENVIRONMENT' in os.environ:
-    # Railway 도메인을 CSRF trusted origins에 추가
-    RAILWAY_PUBLIC_DOMAIN = os.environ.get('RAILWAY_PUBLIC_DOMAIN', '')
-    if RAILWAY_PUBLIC_DOMAIN:
-        CSRF_TRUSTED_ORIGINS.append(f'https://{RAILWAY_PUBLIC_DOMAIN}')
-    # Railway 도메인 패턴 추가
-    CSRF_TRUSTED_ORIGINS.extend([
-        'https://*.railway.app',
-        'https://*.up.railway.app'
-    ])
+# CSRF 설정: 와일드카드(*.railway.app)는 남의 Railway 앱까지 신뢰하므로, 실제 서비스 도메인만 허용
+CSRF_TRUSTED_ORIGINS = [f'https://{h}' for h in ALLOWED_HOSTS if h and not h.startswith('.') and h not in ('localhost', '127.0.0.1')]
 
 # 운영 환경 데이터베이스 (DATABASE_URL 환경 변수 사용)
 DATABASES = {
@@ -45,7 +35,7 @@ DATABASES = {
 }
 
 # WhiteNoise 정적 파일 압축 및 캐싱
-STATICFILES_STORAGE = 'whitenoise.storage.StaticFilesStorage'
+STORAGES['staticfiles'] = {'BACKEND': 'whitenoise.storage.StaticFilesStorage'}
 
 # 보안 설정
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

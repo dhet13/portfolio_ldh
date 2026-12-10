@@ -115,7 +115,10 @@ SUPABASE_KEY = config('SUPABASE_KEY', default='')
 SUPABASE_BUCKET = config('SUPABASE_BUCKET', default='portfolio-media')
 
 # 커스텀 Supabase Storage Backend 사용
-DEFAULT_FILE_STORAGE = 'portfolio.storage_backends.SupabaseStorage'
+STORAGES = {
+    'default': {'BACKEND': 'portfolio.storage_backends.SupabaseStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 
 # MEDIA_URL 설정 - Supabase 공개 URL 구조
 SUPABASE_PROJECT_ID = SUPABASE_URL.replace('https://', '').replace('.supabase.co', '') if SUPABASE_URL else ''

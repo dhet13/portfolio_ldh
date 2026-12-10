@@ -1,6 +1,7 @@
   {% extends 'base.html' %}
   {% load markdown_extras %}
   {% load static %}
+  {% block og_image %}{% if profile.photo %}<meta property="og:image" content="{{ profile.photo.url }}">{% endif %}{% endblock %}
   {% block content %}
       <!-- 메인 배너 섹션 -->
       {% if main_content %}

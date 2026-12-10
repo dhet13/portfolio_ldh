@@ -272,3 +272,10 @@ theme/static/css/dist/
 
 # Local configuration (commit .env.example but not .env)
 # .env is already ignored above at line 138chat_eval_report.md
+
+# 개인 파일(사진·이력서): 운영 사이트는 Supabase에서 제공하므로 저장소에 두지 않음
+media/
+photos/
+banners/
+project/file/
+project/img/

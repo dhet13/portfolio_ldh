@@ -5,6 +5,7 @@ HTTP 요청을 처리하고 스트리밍 응답을 생성합니다.
 """
 from django.shortcuts import render
 from django.http import JsonResponse, StreamingHttpResponse
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 import json
@@ -12,12 +13,23 @@ import time
 from .models import ChatSession, ChatConversation
 from . import services
 
+MAX_INPUT_CHARS = 500
+DAILY_SITE_LIMIT = 200
+
+
 @csrf_exempt
 @require_http_methods(["POST"])
 def send_message(request):
     try:
         data = json.loads(request.body)
-        user_input = data.get('message', '')
+        user_input = data.get('message', '').strip()
+        if not user_input or len(user_input) > MAX_INPUT_CHARS:
+            return JsonResponse({'notice': f'질문은 {MAX_INPUT_CHARS}자 이내로 입력해 주세요.'}, status=400)
+
+        # 쿠키를 지우면 세션 한도를 우회할 수 있으므로, 사이트 전체 하루 총량으로 비용 상한을 둔다
+        today = timezone.localdate()
+        if ChatConversation.objects.filter(timestamp__date=today).count() >= DAILY_SITE_LIMIT:
+            return JsonResponse({'notice': '오늘 AI 답변 가능 횟수가 모두 소진되었습니다. 내일 다시 이용해 주세요.'}, status=429)
 
         # 세션 가져오기 또는 생성
         session_key = request.session.session_key

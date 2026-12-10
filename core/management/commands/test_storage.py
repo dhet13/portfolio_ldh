@@ -16,8 +16,8 @@ class Command(BaseCommand):
         self.stdout.write(f'SUPABASE_KEY: {settings.SUPABASE_KEY[:20]}...' if settings.SUPABASE_KEY else 'SUPABASE_KEY: NOT SET')
         self.stdout.write(f'SUPABASE_BUCKET: {settings.SUPABASE_BUCKET}')
 
-        default_storage = getattr(settings, 'DEFAULT_FILE_STORAGE', 'default')
-        self.stdout.write(f'DEFAULT_FILE_STORAGE: {default_storage}')
+        default_storage = settings.STORAGES['default']['BACKEND']
+        self.stdout.write(f'default storage: {default_storage}')
 
         if settings.SUPABASE_URL and settings.SUPABASE_KEY:
             self.stdout.write(self.style.SUCCESS('\n✓ Supabase credentials are configured'))

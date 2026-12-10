@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 from django.test import SimpleTestCase, TestCase
@@ -87,3 +88,18 @@ class PersonaContextTests(TestCase):
         Profile.objects.create(name="홍길동", english_name="H", introduce="i", birth_date=date(1990, 1, 1),
                                email="a@b.c", phone="010", ai_persona="창업 실패에서 배운 점")
         self.assertIn("창업 실패", get_portfolio_context_for_ai()["persona"])
+
+
+class SendMessageLimitTests(TestCase):
+    def test_rejects_too_long_input(self):
+        r = self.client.post('/chat/send/', json.dumps({'message': 'a' * 501}), content_type='application/json')
+        self.assertEqual(r.status_code, 400)
+
+    def test_site_daily_limit(self):
+        from ai_chat import views
+        from ai_chat.models import ChatSession, ChatConversation
+        s = ChatSession.objects.create(session_key='x')
+        ChatConversation.objects.bulk_create(
+            [ChatConversation(session=s, user_question='q', ai_response='a') for _ in range(views.DAILY_SITE_LIMIT)])
+        r = self.client.post('/chat/send/', json.dumps({'message': '안녕하세요'}), content_type='application/json')
+        self.assertEqual(r.status_code, 429)
