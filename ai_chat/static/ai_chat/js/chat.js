@@ -122,7 +122,13 @@ document.addEventListener('DOMContentLoaded', function() {
                                     textBuffer += data.chunk;
 
                                 } else if (data.a2ui) {
-                                    renderCards(data.a2ui);
+                                    // 글 타이핑이 끝난 뒤에 카드를 붙여 스크롤이 튀지 않게 함
+                                    const waitTyping = setInterval(() => {
+                                        if (textBuffer.length === 0) {
+                                            clearInterval(waitTyping);
+                                            renderCards(data.a2ui);
+                                        }
+                                    }, 100);
 
                                 } else if (data.done) {
                                     if (typingInterval !== null) {
@@ -212,7 +218,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 box.appendChild(el);
             });
             processor?.processMessages(messages);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+            // 카드가 그려진 다음 프레임에 부드럽게 내려감
+            requestAnimationFrame(() => requestAnimationFrame(() =>
+                chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' })));
         } catch (e) {
             console.error('A2UI render error:', e);
             box.remove();
